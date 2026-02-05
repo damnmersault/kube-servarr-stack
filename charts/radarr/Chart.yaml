@@ -1,0 +1,9 @@
+apiVersion: v2
+name: radarr
+description: A Helm chart for Radarr
+type: application
+version: 1.0.0
+appVersion: 'rolling'
+keywords:
+  - radarr
+  - servarr

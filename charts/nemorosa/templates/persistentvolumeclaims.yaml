@@ -1,0 +1,89 @@
+{{- if not .Values.persistence.config.existingClaim }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "nemorosa.configPersistenceName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "nemorosa.labels" . | nindent 4 }}
+  {{- with .Values.persistence.config.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.persistence.config.accessModes }}
+  accessModes:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- if .Values.persistence.config.volumeName }}
+  volumeName: {{ .Values.persistence.config.volumeName }}
+  {{- end }}
+  {{- with .Values.persistence.config.storageClass }}
+  storageClassName: {{ if (eq "-" .) }}""{{ else }}{{ . }}{{ end }}
+  {{- end }}
+  {{- if .Values.persistence.config.size }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.config.size | quote }}
+  {{- end }}
+{{- end }}
+{{- if and (not .Values.persistence.data.existingClaim) .Values.persistence.data.name }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "nemorosa.dataPersistenceName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "nemorosa.labels" . | nindent 4 }}
+  {{- with .Values.persistence.data.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.persistence.data.accessModes }}
+  accessModes:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- if .Values.persistence.data.volumeName }}
+  volumeName: {{ .Values.persistence.data.volumeName }}
+  {{- end }}
+  {{- with .Values.persistence.data.storageClass }}
+  storageClassName: {{ if (eq "-" .) }}""{{ else }}{{ . }}{{ end }}
+  {{- end }}
+  {{- if .Values.persistence.data.size }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.data.size | quote }}
+  {{- end }}
+{{- end }}
+{{- if and (not .Values.persistence.torrents.existingClaim) .Values.persistence.torrents.name }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metatorrents:
+  name: {{ include "nemorosa.torrentsPersistenceName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "nemorosa.labels" . | nindent 4 }}
+  {{- with .Values.persistence.torrents.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.persistence.torrents.accessModes }}
+  accessModes:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- if .Values.persistence.torrents.volumeName }}
+  volumeName: {{ .Values.persistence.torrents.volumeName }}
+  {{- end }}
+  {{- with .Values.persistence.torrents.storageClass }}
+  storageClassName: {{ if (eq "-" .) }}""{{ else }}{{ . }}{{ end }}
+  {{- end }}
+  {{- if .Values.persistence.torrents.size }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.torrents.size | quote }}
+  {{- end }}
+{{- end }}

@@ -1,0 +1,109 @@
+{{- $apiKey := default (randAlphaNum 16) .Values.secrets.nemorosa.apikey }}
+{{- if .Values.secrets.nemorosa.existingSecret }}
+    {{- $existingSecret := (lookup "v1" "Secret" .Release.Namespace .Values.secrets.nemorosa.existingSecret) }}
+    {{- $apiKey = index $existingSecret.data "apikey" | b64dec }}
+{{- else if ne .Values.nemorosa.server.api_key "null" }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "nemorosa.secretApiName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "nemorosa.labels" . | nindent 4 }}
+type: Opaque
+data:
+  apikey: {{ $apiKey | b64enc }}
+---
+{{- end }}
+{{- $rpcUsername := default "" .Values.secrets.downloader.username }}
+{{- $rpcPassword := default "" .Values.secrets.downloader.password }}
+{{- if .Values.secrets.downloader.existingSecret }}
+  {{- $existingSecret := (lookup "v1" "Secret" .Release.Namespace .Values.secrets.downloader.existingSecret) }}
+  {{- $rpcUsername = index $existingSecret.data "username" | b64dec }}
+  {{- $rpcPassword = index $existingSecret.data "password" | b64dec }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "nemorosa.fullname" . }}-settings
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "nemorosa.labels" . | nindent 4 }}
+data:
+  config.yml: |
+    global:
+      # Global settings
+      loglevel: {{ default "info" .Values.nemorosa.global.loglevel }}
+      no_download: {{ default false .Values.nemorosa.global.no_download }}
+      exclude_mp3: {{ default true .Values.nemorosa.global.exclude_mp3 }}
+      {{- if .Values.nemorosa.global.check_trackers }}
+      check_trackers: {{ default "null" .Values.nemorosa.global.check_trackers }}
+        {{- range .Values.nemorosa.global.check_trackers }}
+        - {{ . }}
+        {{- end }}
+      {{- else }}
+      check_trackers: null
+      {{- end }}
+      check_music_only: {{ default true .Values.nemorosa.global.check_music_only }}
+      auto_start_torrents: {{ default true .Values.nemorosa.global.auto_start_torrents }}
+
+    linking:
+      # File linking configuration
+      enable_linking: {{ default false .Values.nemorosa.linking.enable_linking }}
+      {{- if .Values.nemorosa.linking.link_dirs }}
+      link_dirs:
+        {{- range .Values.nemorosa.linking.link_dirs }}
+        - {{ . }}
+        {{- end }}
+      {{- else }}
+      link_dirs: []
+      {{- end }}
+      link_type: {{ default "hardlink" .Values.nemorosa.linking.link_type }}
+      dir_mode: {{ default 775 .Values.nemorosa.linking.dir_mode }}
+
+    server:
+      # Web server settings
+      host: {{ default "null" .Values.nemorosa.server.host }}
+      port: {{ default 8256 .Values.nemorosa.server.port }}
+      {{- if eq .Values.nemorosa.server.api_key "null" }}
+      api_key: null
+      {{- else }}
+      api_key: {{ $apiKey }}
+      {{- end }}
+      search_cadence: {{ default "1 day" .Values.nemorosa.server.search_cadence }}
+      cleanup_cadence: {{ default "1 day" .Values.nemorosa.server.cleanup_cadence }}
+
+    downloader:
+    {{- $torrentDir := or .Values.persistence.torrents.existingClaim .Values.persistence.torrents.name }}
+    {{- with .Values.nemorosa.downloader }}
+      # Torrent client settings
+      {{-  if $rpcPassword }}
+      client: "{{ .client }}+{{ .scheme }}://{{ $rpcUsername }}:{{ $rpcPassword }}@{{ .host }}{{ .path }}"
+      {{- else }}
+      client: "{{ .client }}+{{ .scheme }}://{{ .host }}{{ .path }}"
+      {{- end }}
+      {{- if $torrentDir }}
+      torrents_dir: /app/torrents
+      {{- else }}
+      torrents_dir: null
+      {{- end }}
+      label: {{ default "nemorosa" .label }}
+      {{- if .tags }}
+      tags:
+        {{- range .tags }}
+        - {{ . }}
+        {{- end }}
+      {{- else }}
+      tags: null
+      {{- end }}
+    {{- end }}
+
+    target_site:
+      # Target tracker settings
+      {{- $nameSpace := .Release.Namespace }}
+      {{- $existingSecret := "" }}
+      {{- range .Values.nemorosa.target_site }}
+        {{- $existingSecret := (lookup "v1" "Secret" $nameSpace .secret) }}
+      - server: {{ .server | quote }}
+        api_key: {{ index $existingSecret.data "apikey" | b64dec | quote }}
+      {{- end }}

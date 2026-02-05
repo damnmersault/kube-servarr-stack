@@ -1,0 +1,113 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "cross-seed.fullname" . }}-settings
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cross-seed.labels" . | nindent 4 }}
+data:
+  config.js: |-
+    "use strict";
+    module.exports = {
+        apiKey: process.env.CROSS_SEED_API_KEY,
+        torznab: [
+            {{- range .Values.crossSeed.torznab }}
+            "{{ .url }}?apikey=" + process.env.TORZNAB_API_KEY_{{ .secret | replace "-" "_" }},
+            {{- end }}
+        ],
+        sonarr: [
+            {{- range .Values.crossSeed.sonarr }}
+            "{{ .url }}?apikey=" + process.env.SONARR_API_KEY_{{ .secret | replace "-" "_" }},
+            {{- end }}
+        ],
+        radarr: [
+            {{- range .Values.crossSeed.radarr }}
+            "{{ .url }}?apikey=" + process.env.RADARR_API_KEY_{{ .secret | replace "-" "_" }},
+            {{- end }}
+        ],
+        host: {{ default "undefined" .Values.crossSeed.host}},
+        port: {{ default 2648 .Values.crossSeed.port }},
+        {{- if .Values.crossSeed.notificationWebhookUrls }}
+        notificationWebhookUrls: [
+            {{- range .Values.crossSeed.notificationWebhookUrls }}
+            {{ . | quote }},
+            {{- end }}
+        ],
+        {{- else }}
+        notificationWebhookUrls: undefined,
+        {{- end }}
+        torrentClients: [
+            {{- range .Values.crossSeed.torrentClients }}
+                {{- if and .readonly .secret }}
+            "{{ .client }}:readonly:{{ default "http" .scheme }}://" + process.env.TORRENT_USER_{{ .secret | replace "-" "_" }} + ":" + process.env.TORRENT_PASS_{{ .secret | replace "-" "_" }} + "@{{ .host }}{{ .path }}",
+                {{- else if .secret }}
+            "{{ .client }}:{{ default "http" .scheme }}://" + process.env.TORRENT_USER_{{ .secret | replace "-" "_" }} + ":" + process.env.TORRENT_PASS_{{ .secret | replace "-" "_" }} + "@{{ .host }}{{ .path }}",
+                {{- else if .readonly }}
+            "{{ .client }}:readonly:{{ default "http" .scheme }}://{{ .host }}{{ .path }}",
+                {{- else }}
+            "{{ .client }}:{{ default "http" .scheme }}://{{ .host }}{{ .path }}",
+                {{- end }}
+            {{- end }}
+        ],
+        delay: {{ default 30 .Values.crossSeed.delay }},
+        {{- if .Values.crossSeed.dataDirs }}
+        dataDirs: [
+            {{- range .Values.crossSeed.dataDirs }}
+            {{ . | quote }},
+            {{- end }}
+        ],
+        {{- else }}
+        dataDirs: undefined,
+        {{- end }}
+        linkCategory: {{ default "cross-seed-link" .Values.crossSeed.linkCategory | quote }},
+        {{- if .Values.crossSeed.linkDirs }}
+        linkDirs: [
+            {{- range .Values.crossSeed.linkDirs }}
+            {{ . | quote }},
+            {{- end }}
+        ],
+        {{- else }}
+        linkDirs: undefined,
+        {{- end }}
+        linkType: {{ default "hardlink" .Values.crossSeed.linkType | quote }},
+        flatLinking: {{ default false .Values.crossSeed.flatLinking }},
+        matchMode: {{ default "partial" .Values.crossSeed.matchMode | quote }},
+        skipRecheck: {{ default true .Values.crossSeed.skipRecheck }},
+        autoResumeMaxDownload: {{ default 52428800 .Values.crossSeed.autoResumeMaxDownload }},
+        ignoreNonRelevantFilesToResume: {{ default false .Values.crossSeed.ignoreNonRelevantFilesToResume }},
+        maxDataDepth: {{ default 2 .Values.crossSeed.maxDataDepth }},
+        useClientTorrents: {{ default false .Values.crossSeed.useClientTorrents }},
+        {{- if or .Values.persistence.torrents.existingClaim .Values.persistence.torrents.name }}
+        torrentDir: "/torrents",
+        {{- else }}
+        torrentDir: undefined,
+        {{- end }}
+        {{- if .Values.crossSeed.outputDir }}
+        outputDir: {{ .Values.crossSeed.outputDir | quote }},
+        {{- else }}
+        outputDir: undefined,
+        {{- end }}
+        includeSingleEpisodes: {{ default false .Values.crossSeed.includeSingleEpisodes }},
+        includeNonVideos: {{ default false .Values.crossSeed.includeNonVideos }},
+        seasonFromEpisodes: {{ default 1 .Values.crossSeed.seasonFromEpisodes }},
+        fuzzySizeThreshold: {{ default 0.02 .Values.crossSeed.fuzzySizeThreshold }},
+        excludeOlder: {{ default "2 weeks" .Values.crossSeed.excludeOlder | quote }},
+        excludeRecentSearch: {{ default "3 days" .Values.crossSeed.excludeRecentSearch | quote }},
+        action: {{ default "inject" .Values.crossSeed.action | quote }},
+        duplicateCategories: {{ default false .Values.crossSeed.duplicateCategories }},
+        rssCadence: {{ default "30 minutes" .Values.crossSeed.rssCadence | quote }},
+        searchCadence: {{ default "1 day" .Values.crossSeed.searchCadence | quote }},
+        snatchTimeout: {{ default "30 seconds" .Values.crossSeed.snatchTimeout | quote }},
+        searchTimeout: {{ default "2 minutes" .Values.crossSeed.searchTimeout | quote }},
+        searchLimit: {{ default 400 .Values.crossSeed.searchLimit }},
+        {{- if .Values.crossSeed.blockList }}
+        blockList: [
+            {{- range .Values.crossSeed.blockList }}
+            {{ . | quote }},
+            {{- end }}
+        ]
+        {{- else }}
+        blockList: undefined
+        {{- end }}
+    };

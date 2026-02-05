@@ -1,0 +1,9 @@
+apiVersion: v2
+name: prowlarr
+description: A Helm chart for Prowlarr
+type: application
+version: 1.0.0
+appVersion: 'rolling'
+keywords:
+  - prowlarr
+  - servarr

@@ -1,0 +1,221 @@
+# This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
+image:
+  registry: ghcr.io
+  repository: raydak-labs/configarr
+  tag: ''
+  sha: ''
+  # This sets the pull policy for images.
+  pullPolicy: IfNotPresent
+
+# This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+imagePullSecrets: []
+# This is to override the chart name.
+nameOverride: ''
+fullnameOverride: ''
+
+# This is for setting Kubernetes Annotations to a Pod.
+# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
+podAnnotations: {}
+# This is for setting Kubernetes Labels to a Pod.
+# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+podLabels: {}
+
+cronjob: {}
+#  schedule: "0 * * * *"
+#  concurrencyPolicy: "Forbid"
+#  failedJobsHistoryLimit: 1
+#  successfulJobsHistoryLimit: 1
+
+# Creating PVC to store configuration
+persistence:
+  config:
+    # Existing claim
+    existingClaim: ''
+    # Storage class of persistent disk
+    storageClass: ''
+    # Size of persistent disk
+    size: ''
+    # Annotations for PVCs
+    annotations: {}
+    # Access modes of persistent disk
+    accessModes:
+      - ReadWriteOnce
+    # Config name
+    name: ''
+    # Name of the permanent volume to reference in the claim.
+    # Can be used to bind to existing volumes.
+    volumeName: ''
+  # Optional PVC, take the same form as config
+  # PVC for TRaSH and Recyclarr repos
+  repos: {}
+  # PVC for custom formats in JSON format
+  cfs: {}
+  # PVC for custom templates in JSON format
+  templates: {}
+
+# Environment variables to add to the configarr pods
+env: {}
+# Environment variables from secrets or configmaps to add to the configarr pods
+envFrom: {}
+
+# Secrets for API key and PostgreSQL password
+secrets:
+  sonarrs: []
+    # - existingSecret: ''
+    #   apikey: ''
+    #   name: ''
+  radarrs: []
+    # - existingSecret: ''
+    #   apikey: ''
+    #   name: ''
+  lidarrs: []
+    # - existingSecret: ''
+    #   apikey: ''
+    #   name: ''
+  whisparrs: []
+    # - existingSecret: ''
+    #   apikey: ''
+    #   name: ''
+
+configarr:
+  telemetry: false
+  trashGuideUrl: ''
+  recyclarrConfigUrl: ''
+  trashRevision: ''
+  recyclarrRevision: ''
+  # See https://configarr.de/docs/configuration/config-file/#custom-formats
+  custom_format_definitions: []
+  # Name is the instance name and secret must match a secret name from the
+  # secrets section above. All five applications take the same parameters.
+  # The rest of the options are replicated directly to the config.yml.
+  # See https://configarr.de/docs/configuration/config-file/
+  sonarrs: []
+    # - name: sonarr
+    #   secret: existingSecretName
+    #   base_url: http://sonarr:8989
+    #   include: []
+    #   quality_definition: []
+    #   media_naming: {}
+    #   quality_profiles: []
+    #   renameQualityProfiles: []
+    #   cloneQualityProfiles: []
+    #   custom_formats: []
+    #   delete_unmanaged_custom_formats: {}
+    #   delete_unmanaged_quality_profiles: {}
+    #   custom_format_groups: []
+    #   root_folders: []
+    #   delay_profiles: []
+    #   download_clients: []
+    #   media_management: []
+    #   media_naming_api: []
+  radarrs: []
+  # Lidarr experimental support, with additional 'metadata_profiles' section
+  # See https://configarr.de/docs/configuration/experimental-support/#lidarr-metadata-profile-fields
+  lidarrs: []
+  whisparrs: []
+
+# This block is for setting up the ingress for more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
+# Note: you can configure separate ingress for the API prefix, allowing separate label and annotions for each.
+ingress:
+  # Shared ingress settings used by both web and api ingresses.
+  ingressClassName: ''
+  hosts: []
+  tls: []
+  # labels applied to both ingresses (merged with per-ingress annotations)
+  labels: {}
+  # annotations applied to both ingresses (merged with per-ingress annotations)
+  annotations: {}
+  # per-ingress overrides for labels/annotations and enablement
+  web:
+    enabled: true
+    labels: {}
+    annotations: {}
+  api:
+    enabled: false
+    labels: {}
+    annotations: {}
+
+podSecurityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: "OnRootMismatch"
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  privileged: false
+  seccompProfile:
+    type: RuntimeDefault
+
+# Liveness / Readiness / Startup Probes
+probes:
+  # Configure liveness probe
+  livenessProbe: {}
+  # initialDelaySeconds: 60
+  # periodSeconds: 30
+  # timeoutSeconds: 5
+  # successThreshold: 1
+  # failureThreshold: 5
+  # Configure readiness probe
+  readinessProbe: {}
+  # initialDelaySeconds: 60
+  # periodSeconds: 30
+  # timeoutSeconds: 5
+  # successThreshold: 1
+  # failureThreshold: 5
+  # Configure startup probe
+  startupProbe: null
+  #  tcpSocket:
+  #    port: http
+
+resources: {}
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+# This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Automatically mount a ServiceAccount's API credentials?
+  automount: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+# This is for setting up a service more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/
+service:
+  # This sets the service type more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types
+  type: ClusterIP
+  port: 8989
+  labels: {}
+
+networkPolicy:
+  enabled: false
+  # list of rules: [{to:[{podSelector: {matchLabels: { name: foobar}}], ports:[{protocol: TCP, port: 8989}]}}]
+  ingress: []
+  # list of rules: [{to:[{podSelector: {matchLabels: { name: foobar}}], ports:[{protocol: TCP, port: 8080}]}}]
+  egress: []
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# extraManifests: list of additional Kubernetes resource objects to render (each item is a YAML mapping)
+extraManifests: []

@@ -1,0 +1,7 @@
+{{- /* Render extraManifests if provided (each manifest as its own document) */}}
+{{- if .Values.extraManifests }}
+{{- range $i, $m := .Values.extraManifests }}
+---
+{{ toYaml $m | trim | nindent 0 }}
+{{- end }}
+{{- end }}

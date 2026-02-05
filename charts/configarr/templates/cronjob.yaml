@@ -1,0 +1,163 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "configarr.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "configarr.labels" . | nindent 4 }}
+spec:
+  concurrencyPolicy: {{ default "Forbid" .Values.cronjob.concurrencyPolicy }}
+  failedJobsHistoryLimit: {{ default 1 .Values.cronjob.failedJobsHistoryLimit }}
+  successfulJobsHistoryLimit: {{ default 1 .Values.cronjob.successfulJobsHistoryLimit }}
+  schedule: {{ default "0 * * * *" .Values.cronjob.schedule }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          {{- with .Values.podAnnotations }}
+          annotations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          labels:
+            {{- include "configarr.labels" . | nindent 12 }}
+            {{- with .Values.podLabels }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+        spec:
+          restartPolicy: Never
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          serviceAccountName: {{ include "configarr.serviceAccountName" . }}
+          securityContext:
+            {{- toYaml .Values.podSecurityContext | nindent 12 }}
+          containers:
+            - name: {{ .Chart.Name }}
+              securityContext:
+                {{- toYaml .Values.securityContext | nindent 16 }}
+              {{- if .Values.image.sha }}
+              image: "{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}@sha256:{{ .Values.image.sha }}"
+              {{- else }}
+              image: "{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              {{- end }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              resources:
+                {{- toYaml .Values.resources | nindent 16 }}
+              env:
+                {{- /* env entries (env) */}}
+                {{- range $k, $v := .Values.env }}
+                  {{- if $v }}
+                - name: {{ $k }}
+                  value: "{{ $v }}"
+                  {{- end }}
+                {{- end }}
+                {{- /* sonarr API keys */}}
+                {{- range .Values.configarr.sonarrs }}
+                - name: SONARR_API_KEY_{{ .secret }}
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .secret }}
+                      key: apikey
+                {{- end }}
+                {{- /* radarr API keys */}}
+                {{- range .Values.configarr.radarrs }}
+                - name: RADARR_API_KEY_{{ .secret }}
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .secret }}
+                      key: apikey
+                {{- end }}
+                {{- range .Values.configarr.lidarrs }}
+                - name: LIDARR_API_KEY_{{ .secret }}
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .secret }}
+                      key: apikey
+                {{- end }}
+                {{- range .Values.configarr.whisparr }}
+                - name: WHISPARR_API_KEY_{{ .secret }}
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .secret }}
+                      key: apikey
+                {{- end }}
+              {{- with .Values.extraEnvFrom }}
+              envFrom:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+                - name: config
+                  mountPath: /app/config
+                  subPath: config
+                - name: settings
+                  mountPath: /app/config/config.yml
+                  subPath: config.yml
+                {{- if .Values.persistence.repos }}
+                - name: repos
+                  mountPath: /app/repos
+                {{- else }}
+                - name: config
+                  mountPath: /app/repos
+                  subPath: repos
+                {{- end }}
+                {{- if .Values.persistence.cfs }}
+                - name: cfs
+                  mountPath: /app/cfs
+                {{- else }}
+                - name: config
+                  mountPath: /app/cfs
+                  subPath: cfs
+                {{- end }}
+                {{- if .Values.persistence.templates }}
+                - name: templates
+                  mountPath: /app/templates
+                {{- else }}
+                - name: config
+                  mountPath: /app/templates
+                  subPath: templates
+                {{- end }}
+              {{- with .Values.volumeMounts }}
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+          volumes:
+            - name: tmp
+              emptyDir: {}
+            - name: config
+              persistentVolumeClaim:
+                claimName: {{ include "configarr.configPersistenceName" . }}
+            - name: settings
+              configMap:
+                name: {{ include "configarr.fullname" . }}-settings
+            {{- if .Values.persistence.repos }}
+            - name: repos
+              persistentVolumeClaim:
+                claimName: {{ include "configarr.reposPersistenceName" . }}
+            {{- end }}
+            {{- if .Values.persistence.cfs }}
+            - name: cfs
+              persistentVolumeClaim:
+                claimName: {{ include "configarr.cfsPersistenceName" . }}
+            {{- end }}
+            {{- if .Values.persistence.templates }}
+            - name: templates
+              persistentVolumeClaim:
+                claimName: {{ include "configarr.templatesPersistenceName" . }}
+            {{- end }}
+          {{- with .Values.volumes }}
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}

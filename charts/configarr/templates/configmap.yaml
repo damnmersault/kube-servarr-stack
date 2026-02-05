@@ -1,0 +1,337 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "configarr.fullname" . }}-settings
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "configarr.labels" . | nindent 4 }}
+data:
+  config.yml: |
+    localCustomFormatsPath: /app/cfs
+    localConfigTemplatesPath: /app/templates
+    {{- if .Values.configarr.trashGuideUrl }}
+    trashGuideUrl: {{ .Values.configarr.trashGuideUrl }}
+    {{- end }}
+    {{- if .Values.configarr.recyclarrConfigUrl }}
+    recyclarrConfigUrl: {{ .Values.configarr.recyclarrConfigUrl }}
+    {{- end }}
+    {{- if .Values.configarr.trashRevision }}
+    trashRevision: {{ .Values.configarr.trashRevision }}
+    {{- end }}
+    {{- if .Values.configarr.recyclarrRevision }}
+    recyclarrRevision: {{ .Values.configarr.recyclarrRevision }}
+    {{- end }}
+    {{- if not .Values.configarr.sonarrs }}
+    sonarrEnabled: false
+    {{- end }}
+    {{- if not .Values.configarr.radarrs }}
+    radarrEnabled: false
+    {{- end }}
+    {{- if not .Values.configarr.lidarrs }}
+    lidarrEnabled: false
+    {{- end }}
+    {{- if not .Values.configarr.wisparrs }}
+    whisparrEnabled: false
+    {{- end }}
+    readarrEnabled: false
+    
+    {{- if .Values.configarr.custom_format_definitions }}
+    customFormatDefinitions:
+      {{- toYaml .Values.configarr.custom_format_definitions | nindent 6 }}
+    {{- end }}
+
+    {{- if .Values.configarr.sonarrs }}
+    # Sonarr Configuration
+    sonarr:
+      {{- range .Values.configarr.sonarrs }}
+      {{ .name }}:
+        base_url: {{ .base_url }}
+        api_key: !env SONARR_API_KEY_{{ .secret }}
+        {{- if .include }}
+        include:
+          {{- toYaml .include | nindent 10 }}
+        {{- end }}
+        {{- if .quality_definition }}
+        quality_definition:
+          {{- toYaml .quality_definition | nindent 10 }}
+        {{- end }}
+        {{- if .media_naming }}
+        media_naming:
+          {{- toYaml .media_naming | nindent 10 }}
+        {{- end }}
+        {{- if .quality_profiles }}
+        quality_profiles:
+          {{- toYaml .quality_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .renameQualityProfiles }}
+        renameQualityProfiles:
+          {{- toYaml .renameQualityProfiles | nindent 10 }}
+        {{- end }}
+        {{- if .cloneQualityProfiles }}
+        cloneQualityProfiles:
+          {{- toYaml .cloneQualityProfiles | nindent 10 }}
+        {{- end }}
+        {{- if .metadata_profiles }}
+        metadata_profiles:
+          {{- toYaml .metadata_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .custom_formats }}
+        custom_formats:
+          {{- toYaml .custom_formats | nindent 10 }}
+        {{- end }}
+        {{- if .delete_unmanaged_custom_formats }}
+        delete_unmanaged_custom_formats:
+          {{- toYaml .delete_unmanaged_custom_formats | nindent 10 }}
+        {{- end }}
+        {{- if .delete_unmanaged_quality_profiles }}
+        delete_unmanaged_quality_profiles:
+          {{- toYaml .delete_unmanaged_quality_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .custom_format_groups }}
+        custom_format_groups:
+          {{- toYaml .custom_format_groups | nindent 10 }}
+        {{- end }}
+        {{- if .root_folders }}
+        root_folders:
+          {{- toYaml .root_folders | nindent 10 }}
+        {{- end }}
+        {{- if .delay_profiles }}
+        delay_profiles:
+          {{- toYaml .delay_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .download_clients }}
+        download_clients:
+          {{- toYaml .download_clients | nindent 10 }}
+        {{- end }}
+        {{- if .media_management }}
+        media_management:
+          {{- toYaml .media_management | nindent 10 }}
+        {{- end }}
+        {{- if .media_naming_api }}
+        media_naming_api:
+          {{- toYaml .media_naming_api | nindent 10 }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+
+    {{- if .Values.configarr.radarrs }}
+    # Radarr Configuration
+    radarr:
+      {{- range .Values.configarr.radarrs }}
+      {{ .name }}:
+        base_url: {{ .base_url }}
+        api_key: !env RADARR_API_KEY_{{ .secret }}
+        {{- if .include }}
+        include:
+          {{- toYaml .include | nindent 10 }}
+        {{- end }}
+        {{- if .quality_definition }}
+        quality_definition:
+          {{- toYaml .quality_definition | nindent 10 }}
+        {{- end }}
+        {{- if .media_naming }}
+        media_naming:
+          {{- toYaml .media_naming | nindent 10 }}
+        {{- end }}
+        {{- if .quality_profiles }}
+        quality_profiles:
+          {{- toYaml .quality_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .renameQualityProfiles }}
+        renameQualityProfiles:
+          {{- toYaml .renameQualityProfiles | nindent 10 }}
+        {{- end }}
+        {{- if .cloneQualityProfiles }}
+        cloneQualityProfiles:
+          {{- toYaml .cloneQualityProfiles | nindent 10 }}
+        {{- end }}
+        {{- if .metadata_profiles }}
+        metadata_profiles:
+          {{- toYaml .metadata_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .custom_formats }}
+        custom_formats:
+          {{- toYaml .custom_formats | nindent 10 }}
+        {{- end }}
+        {{- if .delete_unmanaged_custom_formats }}
+        delete_unmanaged_custom_formats:
+          {{- toYaml .delete_unmanaged_custom_formats | nindent 10 }}
+        {{- end }}
+        {{- if .delete_unmanaged_quality_profiles }}
+        delete_unmanaged_quality_profiles:
+          {{- toYaml .delete_unmanaged_quality_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .custom_format_groups }}
+        custom_format_groups:
+          {{- toYaml .custom_format_groups | nindent 10 }}
+        {{- end }}
+        {{- if .root_folders }}
+        root_folders:
+          {{- toYaml .root_folders | nindent 10 }}
+        {{- end }}
+        {{- if .delay_profiles }}
+        delay_profiles:
+          {{- toYaml .delay_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .download_clients }}
+        download_clients:
+          {{- toYaml .download_clients | nindent 10 }}
+        {{- end }}
+        {{- if .media_management }}
+        media_management:
+          {{- toYaml .media_management | nindent 10 }}
+        {{- end }}
+        {{- if .media_naming_api }}
+        media_naming_api:
+          {{- toYaml .media_naming_api | nindent 10 }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+
+    {{- if .Values.configarr.lidarrs }}
+    # Lidarr Configuration
+    lidarr:
+      {{- range .Values.configarr.lidarrs }}
+      {{ .name }}:
+        base_url: {{ .base_url }}
+        api_key: !env LIDARR_API_KEY_{{ .secret }}
+        {{- if .include }}
+        include:
+          {{- toYaml .include | nindent 10 }}
+        {{- end }}
+        {{- if .quality_definition }}
+        quality_definition:
+          {{- toYaml .quality_definition | nindent 10 }}
+        {{- end }}
+        {{- if .media_naming }}
+        media_naming:
+          {{- toYaml .media_naming | nindent 10 }}
+        {{- end }}
+        {{- if .quality_profiles }}
+        quality_profiles:
+          {{- toYaml .quality_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .renameQualityProfiles }}
+        renameQualityProfiles:
+          {{- toYaml .renameQualityProfiles | nindent 10 }}
+        {{- end }}
+        {{- if .cloneQualityProfiles }}
+        cloneQualityProfiles:
+          {{- toYaml .cloneQualityProfiles | nindent 10 }}
+        {{- end }}
+        {{- if .metadata_profiles }}
+        metadata_profiles:
+          {{- toYaml .metadata_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .custom_formats }}
+        custom_formats:
+          {{- toYaml .custom_formats | nindent 10 }}
+        {{- end }}
+        {{- if .delete_unmanaged_custom_formats }}
+        delete_unmanaged_custom_formats:
+          {{- toYaml .delete_unmanaged_custom_formats | nindent 10 }}
+        {{- end }}
+        {{- if .delete_unmanaged_quality_profiles }}
+        delete_unmanaged_quality_profiles:
+          {{- toYaml .delete_unmanaged_quality_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .custom_format_groups }}
+        custom_format_groups:
+          {{- toYaml .custom_format_groups | nindent 10 }}
+        {{- end }}
+        {{- if .root_folders }}
+        root_folders:
+          {{- toYaml .root_folders | nindent 10 }}
+        {{- end }}
+        {{- if .delay_profiles }}
+        delay_profiles:
+          {{- toYaml .delay_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .download_clients }}
+        download_clients:
+          {{- toYaml .download_clients | nindent 10 }}
+        {{- end }}
+        {{- if .media_management }}
+        media_management:
+          {{- toYaml .media_management | nindent 10 }}
+        {{- end }}
+        {{- if .media_naming_api }}
+        media_naming_api:
+          {{- toYaml .media_naming_api | nindent 10 }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+
+    {{- if .Values.configarr.wisparrs }}
+    # Wisparr Configuration
+    wisparr:
+      {{- range .Values.configarr.wisparrs }}
+      {{ .name }}:
+        base_url: {{ .base_url }}
+        api_key: !env WHISPARR_API_KEY_{{ .secret }}
+        {{- if .include }}
+        include:
+          {{- toYaml .include | nindent 10 }}
+        {{- end }}
+        {{- if .quality_definition }}
+        quality_definition:
+          {{- toYaml .quality_definition | nindent 10 }}
+        {{- end }}
+        {{- if .media_naming }}
+        media_naming:
+          {{- toYaml .media_naming | nindent 10 }}
+        {{- end }}
+        {{- if .quality_profiles }}
+        quality_profiles:
+          {{- toYaml .quality_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .renameQualityProfiles }}
+        renameQualityProfiles:
+          {{- toYaml .renameQualityProfiles | nindent 10 }}
+        {{- end }}
+        {{- if .cloneQualityProfiles }}
+        cloneQualityProfiles:
+          {{- toYaml .cloneQualityProfiles | nindent 10 }}
+        {{- end }}
+        {{- if .metadata_profiles }}
+        metadata_profiles:
+          {{- toYaml .metadata_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .custom_formats }}
+        custom_formats:
+          {{- toYaml .custom_formats | nindent 10 }}
+        {{- end }}
+        {{- if .delete_unmanaged_custom_formats }}
+        delete_unmanaged_custom_formats:
+          {{- toYaml .delete_unmanaged_custom_formats | nindent 10 }}
+        {{- end }}
+        {{- if .delete_unmanaged_quality_profiles }}
+        delete_unmanaged_quality_profiles:
+          {{- toYaml .delete_unmanaged_quality_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .custom_format_groups }}
+        custom_format_groups:
+          {{- toYaml .custom_format_groups | nindent 10 }}
+        {{- end }}
+        {{- if .root_folders }}
+        root_folders:
+          {{- toYaml .root_folders | nindent 10 }}
+        {{- end }}
+        {{- if .delay_profiles }}
+        delay_profiles:
+          {{- toYaml .delay_profiles | nindent 10 }}
+        {{- end }}
+        {{- if .download_clients }}
+        download_clients:
+          {{- toYaml .download_clients | nindent 10 }}
+        {{- end }}
+        {{- if .media_management }}
+        media_management:
+          {{- toYaml .media_management | nindent 10 }}
+        {{- end }}
+        {{- if .media_naming_api }}
+        media_naming_api:
+          {{- toYaml .media_naming_api | nindent 10 }}
+        {{- end }}
+      {{- end }}
+    {{- end }}

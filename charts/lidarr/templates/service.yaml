@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "lidarr.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "lidarr.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: {{ default 8686 .Values.lidarr.server.Port }}
+      protocol: TCP
+  selector:
+    {{- include "lidarr.selectorLabels" . | nindent 4 }}
+  ipFamilyPolicy: PreferDualStack

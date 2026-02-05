@@ -1,0 +1,153 @@
+{{- $rpcUsername := default "" (index .Values.transmission "rpc-username") }}
+{{- $rpcPassword := default (randAlphaNum 16) .Values.secrets.transmission.password }}
+{{- if .Values.secrets.transmission.existingSecret }}
+    {{- $existingSecret := (lookup "v1" "Secret" .Release.Namespace .Values.secrets.transmission.existingSecret) }}
+    {{- $rpcUsername = index $existingSecret.data "username" | b64dec }}
+    {{- $rpcPassword = index $existingSecret.data "password" | b64dec }}
+{{- else }}
+    {{- if not .Values.secrets.transmission.username }}
+        {{- $existingSecret := (lookup "v1" "Secret" .Release.Namespace (include "transmission.rpcCredentialsSecretName" .)) }}
+        {{- if and $existingSecret (index $existingSecret.data "username") }}
+            {{- $rpcUsername = index $existingSecret.data "username" | b64dec }}
+        {{- end }}
+    {{- end }}
+    {{- if not .Values.secrets.transmission.password }}
+        {{- $existingSecret := (lookup "v1" "Secret" .Release.Namespace (include "transmission.rpcCredentialsSecretName" .)) }}
+        {{- if $existingSecret }}
+            {{- $rpcPassword = index $existingSecret.data "password" | b64dec }}
+        {{- end }}
+    {{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "transmission.rpcCredentialsSecretName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "transmission.labels" . | nindent 4 }}
+type: kubernetes.io/basic-auth
+data:
+  username: {{ $rpcUsername | b64enc }}
+  password: {{ $rpcPassword | b64enc }}
+---
+{{- end }}
+{{- $rpcPasswordEnc := printf "%s%s" $rpcPassword (randAlphaNum 8) | sha1sum -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "transmission.fullname" . }}-settings
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "transmission.labels" . | nindent 4 }}
+    {{- with .Values.ingress.labels }}
+      {{- toYaml . | nindent 4 }}
+    {{- end }}
+data:
+  settings.json: |-
+    {
+        "alt-speed-down": {{ default 50 (index .Values.transmission "alt-speed-down") }},
+        "alt-speed-enabled": {{ default false (index .Values.transmission "alt-speed-enabled") }},
+        "alt-speed-time-begin": {{ default 540 (index .Values.transmission "alt-speed-time-begin") }},
+        "alt-speed-time-day": {{ default 127 (index .Values.transmission "alt-speed-time-day") }},
+        "alt-speed-time-enabled": {{ default false (index .Values.transmission "alt-speed-time-enabled") }},
+        "alt-speed-time-end": {{ default 1020 (index .Values.transmission "alt-speed-time-end") }},
+        "alt-speed-up": {{ default 50 (index .Values.transmission "alt-speed-up") }},
+        "announce-ip": {{ default "" (index .Values.transmission "announce-ip") | quote }},
+        "announce-ip-enabled": {{ default false (index .Values.transmission "announce-ip-enabled") }},
+        "anti-brute-force-enabled": {{ default false (index .Values.transmission "anti-brute-force-enabled") }},
+        "anti-brute-force-threshold": {{ default 100 (index .Values.transmission "anti-brute-force-threshold") }},
+        "bind-address-ipv4": {{ default "0.0.0.0" (index .Values.transmission "bind-address-ipv4") | quote }},
+        "bind-address-ipv6": {{ default "::" (index .Values.transmission "bind-address-ipv6") | quote }},
+        "blocklist-enabled": {{ default false (index .Values.transmission "blocklist-enabled") }},
+        "blocklist-url": {{ default "http://www.example.com/blocklist" (index .Values.transmission "blocklist-url") | quote }},
+        "cache-size-mb": {{ default 4 (index .Values.transmission "cache-size-mb") }},
+        "default-trackers": {{ default "" (index .Values.transmission "default-trackers") | quote }},
+        "dht-enabled": {{ default true (index .Values.transmission "dht-enabled") }},
+        "download-dir": {{ include "transmission.downloadDir" . | quote }},
+        "download-queue-enabled": {{ default true (index .Values.transmission "download-queue-enabled") }},
+        "download-queue-size": {{ default 5 (index .Values.transmission "download-queue-size") }},
+        "encryption": {{ default 1 (index .Values.transmission "encryption") }},
+        "idle-seeding-limit": {{ default 30 (index .Values.transmission "idle-seeding-limit") }},
+        "idle-seeding-limit-enabled": {{ default false (index .Values.transmission "idle-seeding-limit-enabled") }},
+        "incomplete-dir": {{ include "transmission.incompleteDir" . | quote }},
+        "incomplete-dir-enabled": {{ default false (index .Values.transmission "incomplete-dir-enabled") }},
+        "lpd-enabled": {{ default true (index .Values.transmission "lpd-enabled") }},
+        "message-level": {{ default 4 (index .Values.transmission "message-level") }},
+        "peer-congestion-algorithm": {{ default "" (index .Values.transmission "peer-congestion-algorithm") | quote }},
+        "peer-limit-global": {{ default 200 (index .Values.transmission "peer-limit-global") }},
+        "peer-limit-per-torrent": {{ default 50 (index .Values.transmission "peer-limit-per-torrent") }},
+        "peer-port": {{ default 51413 (index .Values.transmission "peer-port") }},
+        "peer-port-random-high": {{ default 65535 (index .Values.transmission "peer-port-random-high") }},
+        "peer-port-random-low": {{ default 49152 (index .Values.transmission "peer-port-random-low") }},
+        "peer-port-random-on-start": {{ default false (index .Values.transmission "peer-port-random-on-start") }},
+        "peer-socket-tos": {{ default "le" (index .Values.transmission "peer-socket-tos") | quote }},
+        "pex-enabled": {{ default true (index .Values.transmission "pex-enabled") }},
+        "port-forwarding-enabled": {{ default true (index .Values.transmission "port-forwarding-enabled") }},
+        "preallocation": {{ default 1 (index .Values.transmission "preallocation") }},
+        "prefetch-enabled": {{ default true (index .Values.transmission "prefetch-enabled") }},
+        "queue-stalled-enabled": {{ default true (index .Values.transmission "queue-stalled-enabled") }},
+        "queue-stalled-minutes": {{ default 30 (index .Values.transmission "queue-stalled-minutes") }},
+        "ratio-limit": {{ default 2 (index .Values.transmission "ratio-limit") }},
+        "ratio-limit-enabled": {{ default false (index .Values.transmission "ratio-limit-enabled") }},
+        "rename-partial-files": {{ default false (index .Values.transmission "rename-partial-files") }},
+        "rpc-authentication-required": {{ default false (index .Values.transmission "rpc-authentication-required") }},
+        "rpc-bind-address": {{ default "::" (index .Values.transmission "rpc-bind-address") | quote }},
+        "rpc-enabled": {{ default true (index .Values.transmission "rpc-enabled") }},
+        "rpc-host-whitelist": {{ default "" (index .Values.transmission "rpc-host-whitelist") | quote }},
+        "rpc-host-whitelist-enabled": {{ default false (index .Values.transmission "rpc-host-whitelist-enabled") }},
+        "rpc-password": {{ printf "{%s" $rpcPasswordEnc | quote }},
+        "rpc-port": {{ default 9091 (index .Values.transmission "rpc-port") }},
+        "rpc-socket-mode": {{ default "0750" (index .Values.transmission "rpc-socket-mode") | quote }},
+        "rpc-url": {{ default "/transmission/" (index .Values.transmission "rpc-url") | quote }},
+        "rpc-username": {{ $rpcUsername | quote }},
+        "rpc-whitelist": {{ default "" (index .Values.transmission "rpc-whitelist") | quote }},
+        "rpc-whitelist-enabled": {{ default false (index .Values.transmission "rpc-whitelist-enabled") }},
+        "scrape-paused-torrents-enabled": {{ default true (index .Values.transmission "scrape-paused-torrents-enabled") }},
+        "script-torrent-added-enabled": {{ default false (index .Values.transmission "script-torrent-added-enabled") }},
+        "script-torrent-added-filename": {{ default "" (index .Values.transmission "script-torrent-added-filename") | quote }},
+        {{- if or .Values.secrets.crossSeed.existingSecret .Values.secrets.crossSeed.name }}
+        "script-torrent-done-enabled": true,
+        "script-torrent-done-filename": "/config/cross-seed.sh",
+        {{- else }}
+        "script-torrent-done-enabled": {{ default false (index .Values.transmission "script-torrent-done-enabled") }},
+        "script-torrent-done-filename": {{ default "" (index .Values.transmission "script-torrent-done-filename") | quote }},
+        {{- end }}
+        "script-torrent-done-seeding-enabled": {{ default false (index .Values.transmission "script-torrent-done-seeding-enabled") }},
+        "script-torrent-done-seeding-filename": {{ default "" (index .Values.transmission "script-torrent-done-seeding-filename") | quote }},
+        "seed-queue-enabled": {{ default false (index .Values.transmission "seed-queue-enabled") }},
+        "seed-queue-size": {{ default 10 (index .Values.transmission "seed-queue-size") }},
+        "speed-limit-down": {{ default 100 (index .Values.transmission "speed-limit-down") }},
+        "speed-limit-down-enabled": {{ default false (index .Values.transmission "speed-limit-down-enabled") }},
+        "speed-limit-up": {{ default 100 (index .Values.transmission "speed-limit-up") }},
+        "speed-limit-up-enabled": {{ default false (index .Values.transmission "speed-limit-up-enabled") }},
+        "start-added-torrents": {{ default true (index .Values.transmission "start-added-torrents") }},
+        "tcp-enabled": {{ default true (index .Values.transmission "tcp-enabled") }},
+        "torrent-added-verify-mode": {{ default "fast" (index .Values.transmission "torrent-added-verify-mode") | quote }},
+        "trash-original-torrent-files": {{ default false (index .Values.transmission "trash-original-torrent-files") }},
+        "umask": {{ default "022" (index .Values.transmission "umask") | quote }},
+        "upload-slots-per-torrent": {{ default 8 (index .Values.transmission "upload-slots-per-torrent") }},
+        "utp-enabled": {{ default true (index .Values.transmission "utp-enabled") }}
+    }
+{{- if or .Values.secrets.crossSeed.existingSecret .Values.secrets.crossSeed.name }}
+  {{- $apiKey := default "" .Values.secrets.crossSeed.apikey }}
+  {{- if .Values.secrets.crossSeed.existingSecret }}
+      {{- $existingSecret := (lookup "v1" "Secret" .Release.Namespace .Values.secrets.crossSeed.existingSecret) }}
+      {{- $apiKey = index $existingSecret.data "apikey" | b64dec }}
+  {{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "transmission.fullname" . }}-cross-seed
+data:
+  cross-seed.sh: |
+    #!/usr/bin/env bash
+    scriptVersion="1.0"
+    scriptName="CrossSeedNotifier"
+
+    {{- with .Values.crossSeed }}
+    curl -X POST {{ default "http" .scheme }}://{{ default "cross-seed" .host }}{{ default "/api/webhook" .path }}" \
+    {{- end }}
+      --header "X-Api-Key: {{ $apiKey }}" \
+      --data-urlencode "infoHash=$TR_TORRENT_HASH"
+---
+{{- end }}

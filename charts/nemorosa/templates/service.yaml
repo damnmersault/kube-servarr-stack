@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "nemorosa.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "nemorosa.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - name: http
+      port: {{ default 8256 .Values.service.port }}
+      targetPort: {{ default 8256 .Values.nemorosa.server.port }}
+      protocol: TCP
+  selector:
+    {{- include "nemorosa.selectorLabels" . | nindent 4 }}
+  ipFamilyPolicy: PreferDualStack

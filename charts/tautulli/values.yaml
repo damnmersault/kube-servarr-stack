@@ -1,0 +1,339 @@
+# This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
+image:
+  registry: ghcr.io
+  repository: home-operations/tautulli
+  tag: ''
+  sha: ''
+  # This sets the pull policy for images.
+  pullPolicy: IfNotPresent
+
+# This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+imagePullSecrets: []
+# This is to override the chart name.
+nameOverride: ''
+fullnameOverride: ''
+
+# This is for setting Kubernetes Annotations to a Pod.
+# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
+podAnnotations: {}
+# This is for setting Kubernetes Labels to a Pod.
+# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+podLabels: {}
+
+# Creating PVC to store configuration
+persistence:
+  config:
+    # Existing claim
+    existingClaim: ''
+    # Storage class of persistent disk
+    storageClass: ''
+    # Size of persistent disk
+    size: ''
+    # Annotations for PVCs
+    annotations: {}
+    # Access modes of persistent disk
+    accessModes:
+      - ReadWriteOnce
+    # Config name
+    name: ''
+    # Name of the permanent volume to reference in the claim.
+    # Can be used to bind to existing volumes.
+    volumeName: ''
+
+# Additional volumes on the output StatefulSet definition.
+volumes: []
+# - name: foo
+#   secret:
+#     secretName: mysecret
+#     optional: false
+
+# Additional volumeMounts on the output StatefulSet definition.
+volumeMounts: []
+# - name: foo
+#   mountPath: "/etc/foo"
+#   readOnly: true
+
+# Environment variables to add to the tautulli pods
+env: {}
+# Environment variables from secrets or configmaps to add to the tautulli pods
+envFrom: {}
+
+# Secrets for API key
+secrets:
+  # API key secret
+  tautulli:
+    # Existing secret
+    existingSecret: ''
+    # If set, chart will create a Secret with this plaintext value and name below
+    apikey: ''
+    name: ''
+
+tautulli: {}
+  # allow_guest_access: ''
+  # date_format: ''
+  # time_format: ''
+  # anon_redirect: ''
+  # anon_redirect_dynamic: ''
+  # api_enabled: ''
+  # api_sql: ''
+  # backup_days: ''
+  # backup_dir: ''
+  # backup_interval: ''
+  # cache_dir: ''
+  # cache_images: ''
+  # check_github: ''
+  # check_github_interval: ''
+  # check_github_on_startup: ''
+  # cleanup_files: ''
+  # do_not_override_git_branch: ''
+  # enable_https: ''
+  # export_dir: ''
+  # first_run_complete: ''
+  # freeze_db: ''
+  # get_file_sizes: ''
+  # git_branch: ''
+  # git_path: ''
+  # git_remote: ''
+  # git_token: ''
+  # git_user: ''
+  # git_repo: ''
+  # group_history_tables: ''
+  # history_table_activity: ''
+  # home_sections: ''
+  # home_library_cards: ''
+  # home_stats_cards: ''
+  # home_refresh_interval: ''
+  # https_create_cert: ''
+  # https_cert: ''
+  # https_cert_chain: ''
+  # https_key: ''
+  # https_domain: ''
+  # https_ip: ''
+  # http_basic_auth: ''
+  # http_environment: ''
+  # http_hash_password: ''
+  # http_hashed_password: ''
+  # http_host: ''
+  # http_password: ''
+  # http_port: ''
+  # http_proxy: ''
+  # http_root: ''
+  # http_username: ''
+  # http_plex_admin: ''
+  # http_base_url: ''
+  # http_rate_limit_attempts: ''
+  # http_rate_limit_attempts_interval: ''
+  # http_rate_limit_lockout_time: ''
+  # http_thread_pool: ''
+  # interface: ''
+  # launch_browser: ''
+  # launch_startup: ''
+  # log_blacklist: ''
+  # log_blacklist_usernames: ''
+  # log_dir: ''
+  # musicbrainz_lookup: ''
+  # plexpy_auto_update: ''
+  # show_advanced_settings: ''
+  # themoviedb_apikey: ''
+  # themoviedb_lookup: ''
+  # tvmaze_lookup: ''
+  # update_db_interval: ''
+  # update_show_changelog: ''
+  # week_start_monday: ''
+  # sys_tray_icon: ''
+  # section_ids: ''
+  # rating_keys: ''
+  # pms_client_id: ''
+  # pms_identifier: ''
+  # pms_ip: ''
+  # pms_is_cloud: ''
+  # pms_is_remote: ''
+  # pms_language: ''
+  # pms_logs_folder: ''
+  # pms_logs_line_cap: ''
+  # pms_name: ''
+  # pms_name_override: ''
+  # pms_port: ''
+  # pms_token: ''
+  # pms_ssl: ''
+  # pms_url: ''
+  # pms_url_override: ''
+  # pms_url_manual: ''
+  # pms_use_bif: ''
+  # pms_uuid: ''
+  # pms_plexpass: ''
+  # pms_platform: ''
+  # pms_version: ''
+  # pms_update_channel: ''
+  # pms_update_distro: ''
+  # pms_update_distro_build: ''
+  # pms_web_url: ''
+  # pms_timeout: ''
+  # pms_update_check_interval: ''
+  # cache_sizemb: ''
+  # check_docker_mount: ''
+  # check_github_cache_seconds: ''
+  # config_version: ''
+  # export_threads: ''
+  # https_min_tls_version: ''
+  # journal_mode: ''
+  # metadata_cache_seconds: ''
+  # notification_threads: ''
+  # notify_text_eval: ''
+  # session_db_write_attempts: ''
+  # synchronous_mode: ''
+  # upgrade_flag: ''
+  # verbose_logs: ''
+  # verify_ssl_cert: ''
+  # websocket_monitor_ping_pong: ''
+  # websocket_connection_attempts: ''
+  # websocket_connection_timeout: ''
+  # jwt_secret: ''
+  # jwt_update_secret: ''
+  # system_analytics: ''
+  # buffer_threshold: ''
+  # buffer_wait: ''
+  # imgur_client_id: ''
+  # logging_ignore_interval: ''
+  # movie_watched_percent: ''
+  # music_watched_percent: ''
+  # monitor_pms_updates: ''
+  # monitoring_interval: ''
+  # notify_consecutive: ''
+  # notify_continued_session_threshold: ''
+  # notify_group_recently_added_grandparent: ''
+  # notify_group_recently_added_parent: ''
+  # notify_upload_posters: ''
+  # notify_recently_added_delay: ''
+  # notify_recently_added_grandparent: ''
+  # notify_recently_added_upgrade: ''
+  # notify_remote_access_threshold: ''
+  # notify_concurrent_by_ip: ''
+  # notify_concurrent_ipv6_cidr: ''
+  # notify_concurrent_threshold: ''
+  # notify_new_device_initial_only: ''
+  # notify_server_connection_threshold: ''
+  # notify_server_update_repeat: ''
+  # notify_plexpy_update_repeat: ''
+  # refresh_libraries_interval: ''
+  # refresh_libraries_on_startup: ''
+  # refresh_users_interval: ''
+  # refresh_users_on_startup: ''
+  # tv_watched_percent: ''
+  # watched_marker: ''
+  # cloudinary_cloud_name: ''
+  # cloudinary_api_key: ''
+  # cloudinary_api_secret: ''
+  # newsletter_auth: ''
+  # newsletter_password: ''
+  # newsletter_custom_dir: ''
+  # newsletter_inline_styles: ''
+  # newsletter_templates: ''
+  # newsletter_dir: ''
+  # newsletter_self_hosted: ''
+
+# This block is for setting up the ingress for more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
+# Note: you can configure separate ingress for the API prefix, allowing separate label and annotions for each.
+ingress:
+  # Shared ingress settings used by both web and api ingresses.
+  ingressClassName: ''
+  hosts: []
+  tls: []
+  # labels applied to both ingresses (merged with per-ingress annotations)
+  labels: {}
+  # annotations applied to both ingresses (merged with per-ingress annotations)
+  annotations: {}
+  # per-ingress overrides for labels/annotations and enablement
+  web:
+    enabled: true
+    labels: {}
+    annotations: {}
+  api:
+    enabled: false
+    labels: {}
+    annotations: {}
+
+podSecurityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: "OnRootMismatch"
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  privileged: false
+  seccompProfile:
+    type: RuntimeDefault
+
+# Liveness / Readiness / Startup Probes
+probes:
+  # Configure liveness probe
+  livenessProbe: {}
+  # initialDelaySeconds: 60
+  # periodSeconds: 30
+  # timeoutSeconds: 5
+  # successThreshold: 1
+  # failureThreshold: 5
+  # Configure readiness probe
+  readinessProbe: {}
+  # initialDelaySeconds: 60
+  # periodSeconds: 30
+  # timeoutSeconds: 5
+  # successThreshold: 1
+  # failureThreshold: 5
+  # Configure startup probe
+  startupProbe: null
+  #  tcpSocket:
+  #    port: http
+
+resources: {}
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+# This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Automatically mount a ServiceAccount's API credentials?
+  automount: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+# This is for setting up a service more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/
+service:
+  # This sets the service type more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types
+  type: ClusterIP
+  port: 8181
+  labels: {}
+
+networkPolicy:
+  enabled: false
+  # list of rules: [{to:[{podSelector: {matchLabels: { name: foobar}}], ports:[{protocol: TCP, port: 8181}]}}]
+  ingress: []
+  # list of rules: [{to:[{podSelector: {matchLabels: { name: foobar}}], ports:[{protocol: TCP, port: 8080}]}}]
+  egress: []
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# extraManifests: list of additional Kubernetes resource objects to render (each item is a YAML mapping)
+extraManifests: []

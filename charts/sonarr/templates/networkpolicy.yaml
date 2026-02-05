@@ -1,0 +1,29 @@
+{{- if and .Values.networkPolicy.enabled .Values.networkPolicy.ingress -}}
+# NetworkPolicy for sonarr
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "sonarr.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "sonarr.fullname" . }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+{{- toYaml .Values.networkPolicy.ingress | nindent 2 }}
+  egress:
+  - to:
+    - ipBlock:
+        cidr: 0.0.0.0/0
+    - ipBlock:
+        cidr: ::/0
+    ports:
+      - port: 443
+        protocol: TCP
+{{- end }}
+{{- if .Values.networkPolicy.egress }}
+{{- toYaml .Values.networkPolicy.egress | nindent 2 }}
+{{- end }}

@@ -1,0 +1,9 @@
+apiVersion: v2
+name: lidarr
+description: A Helm chart for Lidarr
+type: application
+version: 1.0.0
+appVersion: 'rolling'
+keywords:
+  - lidarr
+  - servarr

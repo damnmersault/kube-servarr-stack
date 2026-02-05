@@ -1,0 +1,9 @@
+apiVersion: v2
+name: cross-seed
+description: A Helm chart for cross-seed
+type: application
+version: '6'
+appVersion: '6'
+keywords:
+  - cross-seed
+  - servarr

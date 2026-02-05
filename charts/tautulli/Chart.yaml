@@ -1,0 +1,9 @@
+apiVersion: v2
+name: tautulli
+description: A Helm chart for tautulli
+type: application
+version: 1.0.0
+appVersion: 'rolling'
+keywords:
+  - tautulli
+  - servarr

@@ -1,0 +1,278 @@
+# This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
+image:
+  registry: ghcr.io
+  repository: cross-seed/cross-seed
+  tag: ''
+  sha: ''
+  # This sets the pull policy for images.
+  pullPolicy: IfNotPresent
+
+# This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+imagePullSecrets: []
+# This is to override the chart name.
+nameOverride: ''
+fullnameOverride: ''
+
+# This is for setting Kubernetes Annotations to a Pod.
+# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
+podAnnotations: {}
+# This is for setting Kubernetes Labels to a Pod.
+# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+podLabels: {}
+
+# Creating PVC to store configuration
+persistence:
+  config:
+    # Existing claim
+    existingClaim: ''
+    # Storage class of persistent disk
+    storageClass: ''
+    # Size of persistent disk
+    size: 1Gi
+    # Annotations for PVCs
+    annotations: {}
+    # Access modes of persistent disk
+    accessModes:
+      - ReadWriteOnce
+    # Config name
+    name: ''
+    # Name of the permanent volume to reference in the claim.
+    # Can be used to bind to existing volumes.
+    volumeName: ''
+  torrents:
+    # Existing claim
+    existingClaim: ''
+    # Storage class of persistent disk
+    storageClass: ''
+    # Size of persistent disk
+    size: ''
+    # Annotations for PVCs
+    annotations: {}
+    # Access modes of persistent disk
+    accessModes:
+      - ReadWriteMany
+    # Config name
+    name: ''
+    # Name of the permanent volume to reference in the claim.
+    # Can be used to bind to existing volumes.
+    volumeName: ''
+    # Sub directory in the PVC to mount
+    subPath: ''
+  data:
+    # Existing claim
+    existingClaim: ''
+    # Storage class of persistent disk
+    storageClass: ''
+    # Size of persistent disk
+    size: ''
+    # Annotations for PVCs
+    annotations: {}
+    # Access modes of persistent disk
+    accessModes:
+      - ReadWriteMany
+    # Config name
+    name: ''
+    # Name of the permanent volume to reference in the claim.
+    # Can be used to bind to existing volumes.
+    volumeName: ''
+    # Path to mount in the pod
+    mountPath: ''
+    # Sub directory in the PVC to mount
+    subPath: ''
+    # Subdirs to create in the PVC
+    subDirs: []
+
+# Additional volumes on the output StatefulSet definition.
+volumes: []
+# - name: foo
+#   secret:
+#     secretName: mysecret
+#     optional: false
+
+# Additional volumeMounts on the output StatefulSet definition.
+volumeMounts: []
+# - name: foo
+#   mountPath: "/etc/foo"
+#   readOnly: true
+
+# Environment variables to add to the crossseed pods
+env: {}
+# Environment variables from secrets or configmaps to add to the crossseed pods
+envFrom: {}
+
+# Secrets for API key
+secrets:
+  crossSeed:
+    # Existing secret
+    existingSecret: ''
+    # If set, chart will create a Secret with this plaintext value and name below
+    apikey: ''
+    name: ''
+  torznabs: []
+    # - existingSecret: ''
+    #   apikey: ''
+    #   name: ''
+  sonarrs: []
+    # - existingSecret: ''
+    #   apikey: ''
+    #   name: ''
+  radarrs: []
+    # - existingSecret: ''
+    #   apikey: ''
+    #   name: ''
+  torrents: []
+    # - existingSecret: ''
+    #   username: ''
+    #   password: ''
+    #   name: ''
+
+# crossseed configuration. More information can be found here: https://www.cross-seed.org/docs/basics/options#options-in-the-config-file
+# All options can be configured below, if the option is not present it will use the default value.
+crossSeed:
+  # List of torznab URLs and the secret associated secret (existing or create above)
+  # More information can be found here: https://www.cross-seed.org/docs/basics/getting-started#3-edit-the-config-file
+  torznab: []
+  # - url: http://prowlarr:9696/1/api
+  #   secret: existingSecretName
+  # List of sonarr URLs and the secret associated secret (existing or create above)
+  # More information can be found here: https://www.cross-seed.org/docs/tutorials/id-searching
+  sonarr: []
+    # - url: http://sonarr:8989
+    #   secret: existingSecretName
+  # List of radarr URLs and the secret associated secret (existing or create above)
+  # More information can be found here: https://www.cross-seed.org/docs/tutorials/id-searching
+  radarr: []
+    # - url: http://radarr:7878
+    #   secret: existingSecretName
+  # crossseed will send caronc/apprise POST requests to these urls.
+  # More information can be found here: https://www.cross-seed.org/docs/basics/options#notificationwebhookurls
+  notificationWebhookUrls: []
+  # The connection details of your torrent clients.
+  # More information can be found here: https://www.cross-seed.org/docs/basics/options#torrentclients
+  torrentClients: []
+    # - client: transmission
+    #   readonly: false
+    #   scheme: 'http'
+    #   host: 'transmission:9091'
+    #   path: '/transmission/rpc'
+    #   secret: existingSecretName
+  # Find matches based on the data in these directories. May not be necessary.
+  # More information can be found here: https://www.cross-seed.org/docs/tutorials/data-based-matching
+  dataDirs: []
+  # crossseed will create links to matched files in the specified directories.
+  # More information can be found here: https://www.cross-seed.org/docs/tutorials/linking
+  linkDirs: []
+  # crossseed will use links of this type to inject matches into your client.
+  # Options: "symlink", "hardlink", "reflink".
+  # More information can be found here: https://www.cross-seed.org/docs/tutorials/linking#hardlinks-vs-symlinks-vs-reflinks
+  #linkType: hardlink
+  # Determines flexibility of the matching algorithm, all options are equally safe.
+  # Options: "strict", "flexible", "partial".
+  # Using "partial" is recommended as it will match all possible cross seeds.
+  # More information can be found here: https://www.cross-seed.org/docs/tutorials/partial-matching
+  # And here: https://www.cross-seed.org/docs/basics/faq-troubleshooting#my-partial-matches-from-related-searches-are-missing-the-same-data-how-can-i-only-download-it-once
+  #matchMode: flexible
+  # Ignore torrents or data containing these properties:
+  # More information can be found here: https://www.cross-seed.org/docs/basics/options#blocklist
+  #blockList: []
+
+
+# This block is for setting up the ingress for more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
+ingress:
+  enabled: false
+  ingressClassName: ''
+  hosts: []
+  tls: []
+  labels: {}
+  annotations: {}
+
+podSecurityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: "OnRootMismatch"
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  privileged: false
+  seccompProfile:
+    type: RuntimeDefault
+
+# Liveness / Readiness / Startup Probes
+probes:
+  # Configure liveness probe
+  livenessProbe:
+    httpGet:
+      path: /api/ping
+      port: http
+    # initialDelaySeconds: 60
+    # periodSeconds: 30
+    # timeoutSeconds: 5
+    # successThreshold: 1
+    # failureThreshold: 5
+  # Configure readiness probe
+  readinessProbe:
+    httpGet:
+      path: /api/ping
+      port: http
+    # initialDelaySeconds: 60
+    # periodSeconds: 30
+    # timeoutSeconds: 5
+    # successThreshold: 1
+    # failureThreshold: 5
+  # Configure startup probe
+  startupProbe: null
+    # tcpSocket:
+    #   port: http
+
+resources: {}
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+# This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Automatically mount a ServiceAccount's API credentials?
+  automount: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+# This is for setting up a service more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/
+service:
+  # This sets the service type more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types
+  type: ClusterIP
+  port: 2468
+  labels: {}
+
+networkPolicy:
+  enabled: false
+  # list of rules: [{to:[{podSelector: {matchLabels: { name: foobar}}], ports:[{protocol: TCP, port: 2468}]}}]
+  ingress: []
+  # list of rules: [{to:[{podSelector: {matchLabels: { name: foobar}}], ports:[{protocol: TCP, port: 8080}]}}]
+  egress: []
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# extraManifests: list of additional Kubernetes resource objects to render (each item is a YAML mapping)
+extraManifests: []

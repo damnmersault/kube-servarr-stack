@@ -1,0 +1,9 @@
+apiVersion: v2
+name: transmission
+description: A Helm chart for Transmission
+type: application
+version: 1.0.0
+appVersion: 'rolling'
+keywords:
+  - transmission
+  - servarr

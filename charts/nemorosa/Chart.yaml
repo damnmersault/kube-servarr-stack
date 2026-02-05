@@ -1,0 +1,9 @@
+apiVersion: v2
+name: nemorosa
+description: A Helm chart for nemorosa
+type: application
+version: 1.0.0
+appVersion: 'latest'
+keywords:
+  - nemorosa
+  - servarr

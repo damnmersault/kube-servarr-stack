@@ -1,0 +1,170 @@
+{{- $apiKey := default (randAlphaNum 32) .Values.secrets.tautulli.apikey }}
+{{- if .Values.secrets.tautulli.existingSecret }}
+  {{- $existingSecret := (lookup "v1" "Secret" .Release.Namespace .Values.secrets.tautulli.existingSecret) }}
+    {{- if $existingSecret }}
+      {{- $apiKey = index $existingSecret.data "apikey" | b64dec }}
+    {{- end }}
+{{- else }}
+  {{- if not .Values.secrets.tautulli.apikey }}
+    {{- $existingSecret := (lookup "v1" "Secret" .Release.Namespace (include "tautulli.apiSecretName" .)) }}
+    {{- if $existingSecret }}
+      {{- $apiKey = index $existingSecret.data "apikey" | b64dec }}
+    {{- end }}
+  {{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "tautulli.apiSecretName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "tautulli.labels" . | nindent 4 }}
+type: Opaque
+data:
+  apikey: {{ $apiKey | b64enc }}
+---
+{{- end }}
+{{- $urlBase := regexReplaceAll "^/*" "/" (default "/" .Values.tautulli.http_root) -}}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "tautulli.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "tautulli.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "tautulli.fullname" . }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "tautulli.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "tautulli.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "tautulli.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          {{- if .Values.image.sha }}
+          image: "{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}@sha256:{{ .Values.image.sha }}"
+          {{- else }}
+          image: "{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          {{- end }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ default 8181 .Values.service.port }}
+              name: http
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: {{ printf "%s/api/v2?apikey=%s&cmd=arnold" $urlBase $apiKey }}
+              port: http
+            {{- if .Values.probes.livenessProbe.initialDelaySeconds }}
+            initialDelaySeconds: {{ .Values.probes.livenessProbe.initialDelaySeconds }}
+            {{- end }}
+            {{- if .Values.probes.livenessProbe.periodSeconds }}
+            periodSeconds: {{ .Values.probes.livenessProbe.periodSeconds }}
+            {{- end }}
+            {{- if .Values.probes.livenessProbe.timeoutSeconds }}
+            timeoutSeconds: {{ .Values.probes.livenessProbe.timeoutSeconds }}
+            {{- end }}
+            {{- if .Values.probes.livenessProbe.successThreshold }}
+            successThreshold: {{ .Values.probes.livenessProbe.successThreshold }}
+            {{- end }}
+            {{- if .Values.probes.livenessProbe.failureThreshold }}
+            failureThreshold: {{ .Values.probes.livenessProbe.failureThreshold }}
+            {{- end }}
+          readinessProbe:
+            httpGet:
+              path: {{ printf "%s/api/v2?apikey=%s&cmd=arnold" $urlBase $apiKey }}
+              port: http
+            {{- if .Values.probes.readinessProbe.initialDelaySeconds }}
+            initialDelaySeconds: {{ .Values.probes.readinessProbe.initialDelaySeconds }}
+            {{- end }}
+            {{- if .Values.probes.readinessProbe.periodSeconds }}
+            periodSeconds: {{ .Values.probes.readinessProbe.periodSeconds }}
+            {{- end }}
+            {{- if .Values.probes.readinessProbe.timeoutSeconds }}
+            timeoutSeconds: {{ .Values.probes.readinessProbe.timeoutSeconds }}
+            {{- end }}
+            {{- if .Values.probes.readinessProbe.successThreshold }}
+            successThreshold: {{ .Values.probes.readinessProbe.successThreshold }}
+            {{- end }}
+            {{- if .Values.probes.readinessProbe.failureThreshold }}
+            failureThreshold: {{ .Values.probes.readinessProbe.failureThreshold }}
+            {{- end }}
+          {{- if .Values.probes.startupProbe }}
+          startupProbe:
+            {{- toYaml .Values.probes.startupProbe | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          env:
+            {{- /* API key */}}
+            - name: TAUTULLI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tautulli.apiSecretName" . }}
+                  key: apikey
+            {{- /* Tautulli configuration */}}
+            {{- range $k, $v := .Values.tautulli }}
+              {{- if $v }}
+            - name: {{ printf "TAUTULLI_%s" ($k | upper) }}
+              value: {{ $v | quote }}
+              {{- end }}
+            {{- end }}
+            {{- /* env entries (env) */}}
+            {{- range $k, $v := .Values.env }}
+              {{- if $v }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+              {{- end }}
+            {{- end }}
+          {{- with .Values.extraEnvFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: config
+              mountPath: /config
+          {{- with .Values.volumeMounts }}
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: config
+          persistentVolumeClaim:
+            claimName: {{ include "tautulli.configPersistenceName" . }}
+      {{- with .Values.volumes }}
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

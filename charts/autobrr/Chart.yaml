@@ -1,0 +1,9 @@
+apiVersion: v2
+name: autobrr
+description: A Helm chart for Autobrr
+type: application
+version: 1.0.0
+appVersion: 'latest'
+keywords:
+  - autobrr
+  - servarr

@@ -1,0 +1,12 @@
+***********************************************************************
+Welcome to {{ .Chart.Name }}
+Chart version: {{ .Chart.Version }}
+App   version: {{ .Chart.AppVersion }}
+
+To see created resources run:
+  kubectl -n {{ .Release.Namespace }} get all -l app.kubernetes.io/name={{ include "radarr.fullname" . }}
+
+If you created secrets via the chart and want to view them:
+  kubectl -n {{ .Release.Namespace }} get secret {{ include "radarr.apiSecretName" . }} -o yaml
+  kubectl -n {{ .Release.Namespace }} get secret {{ include "radarr.postgresSecretName" . }} -o yaml
+***********************************************************************
